@@ -90,6 +90,22 @@ A matched schedule test trained on the same evidence variants, answer orders, an
 
 At the original placement, the mixed and shorter-first schedules got both variants right in at least three orders on one and zero held-out questions, respectively. The shorter-first schedule needed at least eight and missed the preset gate. This was one seed on the same 32-question held-out fixture. No official benchmark scores were collected for these checkpoints.
 
+## Causal lookup prototype
+
+A standalone RTL module retrieves a value from the last 192 committed tokens. It scores signed 32-channel query and key vectors with an integer dot product. The oldest entry wins a tie. A caller can veto a result and leave the stored history intact.
+
+The 192-token configuration matched a separate integer reference across 421 requests, including 39 vetoes and 141 stalled responses. Directed tests also covered a reset during the scan. A full window returned its result 200 simulated clocks after accepting the request. Separate Yosys mapping used 15 BRAM36 and 32 DSP48E2 for the lookup. The adapter's input and output projections, full-decoder timing, and physical board throughput are open.
+
+A matched quality probe compared the lookup adapter with a 32-channel leaky state. Each arm started with the same frozen ternary model and trained only the adapter for 768 updates and 6,144 answer targets. The lookup could store 24 KiB of token data. The leaky state stored 96 bytes. Both arms scored four answer letters from the existing vocabulary head.
+
+| Questions | Leaky state | Token lookup |
+| --- | ---: | ---: |
+| Training, both variants correct out of 384 answer orders | 8 | 8 |
+| Held-out, both variants correct out of 128 answer orders | 1 | 3 |
+| Held-out questions with both variants correct in at least three orders | 0 | 0 |
+
+The gate required at least eight qualifying held-out questions and passing paired and directional tests. Both adapters also fit few training orders. The longest prompt had 168 tokens, within the 192-token window. The result covers this adapter, budget, seed, and reused development fixture. The lookup remains a standalone prototype.
+
 ## Teacher replies
 
 A local Qwen teacher produced 32 usable pairs from 64 screened training questions. Each pair kept the same question and used either the human solution or the teacher solution. Teacher replies had to match the human final answer and fit the student context.
