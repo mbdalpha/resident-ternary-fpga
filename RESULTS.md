@@ -34,6 +34,10 @@ At 3,072 and 3,456 updates the model chose C on all 570 science questions. A fix
 
 At 1,536 updates, running the same weights with the arithmetic used in training yielded the same accuracy totals as fixed-state evaluation. Two ARC-Easy choices changed, with one gain and one loss. All three conversation replies were identical. Both modes used ternary weights and 8-bit activations.
 
+A paired run started both schedules from the 3,456-update checkpoint and trained each for 384 more updates. The alternate schedule brought previously unseen training documents forward in math and science. On a larger set of 128 GSM8K development questions, the original and alternate schedules scored 2 and 4 using exact marked answers. The alternate gained four correct answers and lost two (exact McNemar p = 0.6875). Repeating the most common answer scored 5. The 192-token cap stopped 4 replies in the original run and 19 in the alternate.
+
+Both checkpoints scored 142 of 570 ARC-Easy development questions, picking C every time. Both scored 138 in the rotated order and kept the same answer across orders on zero questions. Manual review found that all three conversation replies in each run missed the requested follow-up. The original schedule remains the control after this single comparison.
+
 The official test targets and comparable conversation quality are open.
 
 ## Following supplied evidence
