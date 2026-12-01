@@ -48,6 +48,17 @@ A follow-up scored the full answer text in one answer order per question. Raw, l
 
 A matched training run gave the science experts 192 updates with relevant evidence. A control got the same questions, labels, and evidence sentences, with the sentences swapped between questions. On the 32 held-out SciQ questions, letter scoring got both variants right in 3 of 128 orders for the relevant-evidence arm and 2 of 128 for the control. Neither arm got both variants right in at least three orders for any question. The relevant-evidence arm fell short of the preset gate.
 
+Moving the evidence closer to the answer left the paired scores low. The model got both variants right in 3 of 128 orders with evidence before the question, 5 after the question, and 1 after the choices. Moving the evidence also changed the position of other prompt text.
+
+A second matched run trained the relevant-evidence arm with all 64 shared recurrent projections open for updates. Both runs started from the same checkpoint and used the same 768 answer targets. The table counts orders where the model got both evidence variants right.
+
+| Parameters trained | 32 sampled training questions, out of 128 orders | 32 held-out questions, out of 128 orders |
+| --- | ---: | ---: |
+| Science experts | 2 | 3 |
+| Science experts and shared recurrent projections | 1 | 0 |
+
+Neither run got both variants right in three or more orders for any sampled training or held-out question after one pass.
+
 ## Teacher replies
 
 A local Qwen teacher produced 32 usable pairs from 64 screened training questions. Each pair kept the same question and used either the human solution or the teacher solution. Teacher replies had to match the human final answer and fit the student context.
