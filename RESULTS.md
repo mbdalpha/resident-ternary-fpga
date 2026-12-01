@@ -20,9 +20,13 @@ The host stream replay passed on all three routes with one Verilator 5.054 build
 
 Verilator 5.020 diverged in both the native and stream replays. The passing results use Verilator 5.054. Loading every SRAM bank over the transport remains open.
 
+A host timing harness checks every generated token against a reference and measures the time to receive the full output. It times prompt prefill separately. A stand-in exchange acknowledged the image load and returned the saved simulator trace for two four-token requests. The rehearsal used a one-token prompt. Physical throughput is still unmeasured.
+
 ## SRAM images
 
 Each route uses 18.75 MiB of weights. The verified image format separates 9.75 MiB of shared weights from 9 MiB of expert weights per route. Shared weights plus a route's expert image rebuilt every bank byte. Live route switching remains open.
+
+Storing all three routes in the current layout would take 1,280 UltraRAM blocks. A proposed layout packs adjacent lanes and stores the last depth tier partly in block RAM. Software reconstructed all three route images byte for byte. The weight store would use all 960 UltraRAM blocks and 550 of 2,016 BRAM36 blocks on the VU47P. Synthetic two- and three-lane RTL tile tests checked the main-to-tail boundary and backpressure. The packed layout still needs a grouped loader, full-decoder integration, and physical timing. [AMD resource table](https://docs.amd.com/api/khub/documents/dGU6Y~1b8XPqDFk5ulti6g/content#page=17)
 
 ## Model quality
 
