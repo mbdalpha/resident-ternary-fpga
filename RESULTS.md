@@ -35,3 +35,11 @@ At 3,072 updates the model chose C on all 570 science questions. A fixed-letter 
 At 1,536 updates, running the same weights with the arithmetic used in training yielded the same accuracy totals as fixed-state evaluation. Two ARC-Easy choices changed, with one gain and one loss. All three conversation replies were identical. Both modes used ternary weights and 8-bit activations.
 
 The official test targets and comparable conversation quality are open.
+
+## Teacher replies
+
+A local Qwen teacher produced 32 usable pairs from 64 screened training questions. Each pair kept the same question and used either the human solution or the teacher solution. Teacher replies had to match the human final answer and fit the student context.
+
+In an eight-update smoke run, the human-reply arm answered 0 of 32 GSM8K development questions correctly and the teacher-reply arm answered 1. Both started from the same checkpoint and changed only the math experts. The sample is too small to establish an accuracy gain.
+
+Replaying the cached teacher replies with a narrow formatting repair recovered 18 more pairs. The repair adds the answer marker when a worked reply ends with a standalone number. Each repaired reply still had to pass the answer, context and overlap checks.
