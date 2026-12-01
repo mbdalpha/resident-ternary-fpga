@@ -22,15 +22,15 @@ Each route uses 18.75 MiB of weights. The verified image format separates 9.75 M
 
 ## Model quality
 
-Three checkpoints from a longer training run were evaluated on the same development items as the source checkpoint. Training token counts are cumulative.
+Four checkpoints from a longer training run were evaluated on the same development items as the source checkpoint. Training token counts are cumulative.
 
-| Measure | Source | 768 updates | 1,536 updates | 3,072 updates |
-| --- | ---: | ---: | ---: | ---: |
-| Target tokens during training | — | 415,745 | 835,734 | 1,667,622 |
-| GSM8K exact marked answers, out of 32 | 1 | 0 | 0 | 0 |
-| ARC-Easy correct answers, out of 570 | 144 | 145 | 144 | 142 |
+| Measure | Source | 768 updates | 1,536 updates | 3,072 updates | 3,456 updates |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Target tokens during training | — | 415,745 | 835,734 | 1,667,622 | 1,874,408 |
+| GSM8K exact marked answers, out of 32 | 1 | 0 | 0 | 0 | 0 |
+| ARC-Easy correct answers, out of 570 | 144 | 145 | 144 | 142 | 142 |
 
-At 3,072 updates the model chose C on all 570 science questions. A fixed-letter baseline scored 158. All three conversation responses remained off task at every checkpoint. The source checkpoint remains the reference.
+At 3,072 and 3,456 updates the model chose C on all 570 science questions. A fixed-letter baseline scored 158. The 3,456-update run hit the GSM8K generation cap on 3 of 32 questions, down from 7 at 3,072. All three conversation responses remained off task at every checkpoint. The source checkpoint remains the reference.
 
 At 1,536 updates, running the same weights with the arithmetic used in training yielded the same accuracy totals as fixed-state evaluation. Two ARC-Easy choices changed, with one gain and one loss. All three conversation replies were identical. Both modes used ternary weights and 8-bit activations.
 
