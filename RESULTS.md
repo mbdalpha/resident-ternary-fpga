@@ -14,7 +14,7 @@ The 16-block RTL controller ran the math, science, and chat routes from the same
 
 The replay also checked output backpressure, a weight-load check on one bank, and token recovery after an injected fault. Each weight image was preloaded for the timing measurement. The clock rates are projections from simulation. Physical FPGA timing and measured board throughput are open.
 
-After a change to how the decoder collects projection outputs, the component replay passed all 20 cases across two layouts. These covered backpressure, invalid inputs, and recovery. The complete decoder has yet to be replayed after this change.
+After a change to how the decoder collects projection outputs, the rebuilt simulator reproduced all three route results, including the reference projection rows, generated tokens, and clock counts above. The component replay also passed all 20 cases across two layouts, including backpressure, invalid inputs, and recovery.
 
 ## SRAM images
 
