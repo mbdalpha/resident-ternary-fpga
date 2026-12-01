@@ -7,7 +7,7 @@ The 16-block RTL controller ran the math, science, and chat routes from the same
 | Measurement | Result |
 | --- | ---: |
 | SRAM banks per route | 128 |
-| Clocks to the first result | 14,743 |
+| Clocks to the first native controller result | 14,743 |
 | Clocks between steady outputs | 14,742 |
 | Required clock for 15,000 tokens per second at that interval | 221.13 MHz |
 | Projected steady rate at an assumed 250 MHz | 16,958 tokens per second |
@@ -15,6 +15,10 @@ The 16-block RTL controller ran the math, science, and chat routes from the same
 The replay also checked output backpressure, a weight-load check on one bank, and token recovery after an injected fault. Each weight image was preloaded for the timing measurement. The clock rates are projections from simulation. Physical FPGA timing and measured board throughput are open.
 
 After a change to how the decoder collects projection outputs, the rebuilt simulator reproduced all three route results, including the reference projection rows, generated tokens, and clock counts above. The component replay also passed all 20 cases across two layouts, including backpressure, invalid inputs, and recovery.
+
+The host stream replay passed on all three routes with one Verilator 5.054 build. Each route reproduced four reference token IDs in continuous generation, then repeated the sequence with forced prefill and a stalled response. Each replay preloaded the SRAM banks, restored two deliberately changed words through the stream, and loaded all 396 gain groups. The first stream result took 14,744 clocks. Steady results still took 14,742 clocks per token.
+
+Verilator 5.020 diverged in both the native and stream replays. The passing results use Verilator 5.054. Loading every SRAM bank over the transport remains open.
 
 ## SRAM images
 
@@ -38,6 +42,8 @@ A paired run started both schedules from the 3,456-update checkpoint and trained
 
 Both checkpoints scored 142 of 570 ARC-Easy development questions, picking C every time. Both scored 138 in the rotated order and kept the same answer across orders on zero questions. Manual review found that all three conversation replies in each run missed the requested follow-up. The original schedule remains the control after this single comparison.
 
+The original schedule ran to 6,144 updates, adding 1,247,990 target tokens after update 3,840. Both checkpoints were scored on the same GPU with fixed-state arithmetic. Exact marked GSM8K answers went from 2 to 1 out of 128. The most common answer scored 5 when used as a fixed guess. ARC-Easy stayed at 142 of 570, with C highest on every question. Both checkpoints scored 138 in the rotated order and kept the same choice across orders on zero questions. Both missed all three conversation follow-ups in manual review. One of the 6,144-update replies hit the 96-token cap. The 6,144-update checkpoint did not advance.
+
 The official test targets and comparable conversation quality are open.
 
 ## Following supplied evidence
@@ -59,6 +65,16 @@ A second matched run trained the relevant-evidence arm with all 64 shared recurr
 
 Neither run got both variants right in three or more orders for any sampled training or held-out question after one pass.
 
+Two matched runs then trained on both evidence variants of 12 questions. The second run added a loss term that rewards changes in answer scores when the evidence changes. After eight presentations per variant, both runs got 0 of 48 training orders right on both variants.
+
+| Training questions | Presentations per variant | Both answers right on held-out orders, out of 128, with answer loss | Both answers right with added paired loss |
+| ---: | ---: | ---: | ---: |
+| 12 | 8 | 0 | 0 |
+| 12 | 64 | 2 | 1 |
+| 96 | 8 | 0 | 0 |
+
+After 64 presentations, both runs got both variants right in all 48 training orders. The 96-question runs used the same 768 updates and 6,144 answer targets, with different prompts. They got both variants right in 2 and 32 of 128 sampled training orders, respectively. None of the runs got both variants right in at least three orders for any of the 32 held-out questions. This was one seed on the same held-out fixture throughout.
+
 ## Teacher replies
 
 A local Qwen teacher produced 32 usable pairs from 64 screened training questions. Each pair kept the same question and used either the human solution or the teacher solution. Teacher replies had to match the human final answer and fit the student context.
@@ -70,3 +86,9 @@ Replaying the cached teacher replies with a narrow formatting repair recovered 1
 A second random sample produced 221 usable pairs from 288 training questions. Of the accepted replies, 109 (49%) used the answer-marker repair.
 
 Both arms trained for 48 updates on the same 192 prompts. The human-reply arm answered 4 of 128 GSM8K development questions correctly and the teacher-reply arm answered 3. Both scores use exact marked answers. A fixed guess using the most common correct answer scored 5. Against the human arm, the teacher arm gained one correct answer and lost two (exact McNemar p = 1.0). The 192-token generation cap stopped 4 human-arm replies and 11 teacher-arm replies. The arms used 15,518 and 10,601 supervised tokens, respectively. Neither checkpoint advanced.
+
+## GPU training
+
+On an H100, a fused fixed-point recurrence matched the reference logits and all 48 checked gradient matrices on one four-example batch with a maximum context of 133 tokens. Across five alternating measurements per implementation, median forward and backward time was 139 ms with the reference and 80 ms with the fused recurrence.
+
+A separate 96-update replay of the answer-loss run produced bit-identical weights and optimizer state with both implementations. The timing measures GPU training on the sampled batch. FPGA inference timing is measured separately.
