@@ -26,7 +26,7 @@ A host timing harness checks every generated token against a reference and measu
 
 Each route uses 18.75 MiB of weights. The verified image format separates 9.75 MiB of shared weights from 9 MiB of expert weights per route. Shared weights plus a route's expert image rebuilt every bank byte. Live route switching remains open.
 
-Storing all three routes in the current layout would take 1,280 UltraRAM blocks. A proposed layout packs adjacent lanes and stores the last depth tier partly in block RAM. Software reconstructed all three route images byte for byte. The weight store would use all 960 UltraRAM blocks and 550 of 2,016 BRAM36 blocks on the VU47P. Synthetic two- and three-lane RTL tile tests checked the main-to-tail boundary and backpressure. The packed layout still needs a grouped loader, full-decoder integration, and physical timing. [AMD resource table](https://docs.amd.com/api/khub/documents/dGU6Y~1b8XPqDFk5ulti6g/content#page=17)
+Storing all three routes in the current layout would take 1,280 UltraRAM blocks. A proposed layout packs adjacent lanes and stores the last depth tier partly in block RAM. Software reconstructed all three route images byte for byte. Separate Yosys tile mappings, scaled to the full layout, use all 960 UltraRAM blocks and 550 of 2,016 BRAM36 blocks on the VU47P. RTL simulation checked backpressure with synthetic inputs and recovered the original weight words at 13 sampled addresses in one two-lane tile and one three-lane tile, including each route start. The packed layout still needs a grouped loader, full-decoder integration, and physical timing. [AMD resource table](https://docs.amd.com/api/khub/documents/dGU6Y~1b8XPqDFk5ulti6g/content#page=17)
 
 ## Model quality
 
@@ -78,6 +78,17 @@ Two matched runs then trained on both evidence variants of 12 questions. The sec
 | 96 | 8 | 0 | 0 |
 
 After 64 presentations, both runs got both variants right in all 48 training orders. The 96-question runs used the same 768 updates and 6,144 answer targets, with different prompts. They got both variants right in 2 and 32 of 128 sampled training orders, respectively. None of the runs got both variants right in at least three orders for any of the 32 held-out questions. This was one seed on the same held-out fixture throughout.
+
+A matched schedule test trained on the same evidence variants, answer orders, and placements for 32 questions. One schedule alternated between shorter and longer evidence distances. The other trained on all shorter placements first, then all longer placements. Each used 768 updates and 6,144 answer targets. The table counts orders where the model scored both correct answer letters highest.
+
+| Questions and evidence placement | Mixed order, out of 128 | Shorter placements first, out of 128 |
+| --- | ---: | ---: |
+| Training, original placement | 106 | 116 |
+| Training, shorter distance | 104 | 51 |
+| Held-out, original placement | 6 | 0 |
+| Held-out, shorter distance | 6 | 3 |
+
+At the original placement, the mixed and shorter-first schedules got both variants right in at least three orders on one and zero held-out questions, respectively. The shorter-first schedule needed at least eight and missed the preset gate. This was one seed on the same 32-question held-out fixture. No official benchmark scores were collected for these checkpoints.
 
 ## Teacher replies
 
