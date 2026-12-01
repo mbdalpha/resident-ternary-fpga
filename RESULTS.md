@@ -14,17 +14,20 @@ The 16-block RTL controller ran the math, science, and chat routes from the same
 
 The replay also checked output backpressure, a weight-load check on one bank, and token recovery after an injected fault. Each weight image was preloaded for the timing measurement. The clock rates are projections from simulation. Physical FPGA timing and measured board throughput are open.
 
+After a change to how the decoder collects projection outputs, the component replay passed all 20 cases across two layouts. These covered backpressure, invalid inputs, and recovery. The complete decoder has yet to be replayed after this change.
+
 ## SRAM images
 
 Each route uses 18.75 MiB of weights. The verified image format separates 9.75 MiB of shared weights from 9 MiB of expert weights per route. Shared weights plus a route's expert image rebuilt every bank byte. Live route switching remains open.
 
 ## Model quality
 
-The first milestone of a longer training run covered 415,745 target tokens in complete documents. The paired development evaluation used the same items for the source and trained checkpoints.
+Two checkpoints from a longer training run were evaluated on the same development items as the source checkpoint. Training token counts are cumulative.
 
-| Development measure | Source | Trained |
-| --- | ---: | ---: |
-| GSM8K exact marked answers, out of 32 | 1 | 0 |
-| ARC-Easy correct answers, out of 570 | 144 | 145 |
+| Measure | Source | 768 updates | 1,536 updates |
+| --- | ---: | ---: | ---: |
+| Target tokens during training | — | 415,745 | 835,734 |
+| GSM8K exact marked answers, out of 32 | 1 | 0 | 0 |
+| ARC-Easy correct answers, out of 570 | 144 | 145 | 144 |
 
-The science run picked C on 563 questions. A fixed-letter baseline scored 158. All three conversation prompts remained off task. The source checkpoint remains the reference. The official test targets and comparable conversation quality are open.
+At 768 updates the model chose C on 563 of 570 science questions. At 1,536 updates it chose A on 517. A fixed-letter baseline scored 158. All three conversation responses remained off task at both checkpoints. The source checkpoint remains the reference. The official test targets and comparable conversation quality are open.
