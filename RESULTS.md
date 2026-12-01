@@ -36,6 +36,10 @@ At 1,536 updates, running the same weights with the arithmetic used in training 
 
 The official test targets and comparable conversation quality are open.
 
+## Following supplied evidence
+
+The 3,072-update ternary student scored C highest among A–D on all 256 prompts in a SciQ validation probe. The probe used 32 screened questions and four answer orders per question. Each pair kept the question and answer order fixed and changed a sentence to stipulate a different answer. The student got both answers right in 0 of 128 pairs. The mean shift in the edited answer's score relative to the original answer was −0.00017 logits.
+
 ## Teacher replies
 
 A local Qwen teacher produced 32 usable pairs from 64 screened training questions. Each pair kept the same question and used either the human solution or the teacher solution. Teacher replies had to match the human final answer and fit the student context.
@@ -43,3 +47,5 @@ A local Qwen teacher produced 32 usable pairs from 64 screened training question
 In an eight-update smoke run, the human-reply arm answered 0 of 32 GSM8K development questions correctly and the teacher-reply arm answered 1. Both started from the same checkpoint and changed only the math experts. The sample is too small to establish an accuracy gain.
 
 Replaying the cached teacher replies with a narrow formatting repair recovered 18 more pairs. The repair adds the answer marker when a worked reply ends with a standalone number. Each repaired reply still had to pass the answer, context and overlap checks.
+
+A second random sample produced 221 usable pairs from 288 training questions. Of the accepted replies, 109 (49%) used the answer-marker repair. Both arms will train on the same 192 prompts. Training and scoring are pending.
