@@ -50,6 +50,29 @@ The original schedule ran to 6,144 updates, adding 1,247,990 target tokens after
 
 The official test targets and comparable conversation quality are open.
 
+## Pretrained model compression
+
+A cold compression trial kept blocks 0, 9, 18, and 27 of Qwen3-0.6B and limited generation to 4,096 allowed token IDs. A separate arm used the same blocks with group-64 ternary weights. All arms ran in llama.cpp with greedy decoding. They scored the same development questions and three scripted two-turn checks. This comparison used a shared empty thinking prefix, including on the 4B Instruct model. Its prior official evaluation used a different prompt.
+
+| Model and output head | GSM8K exact marked answers (24) | ARC-Easy (48) | Two-turn checks (3) |
+| --- | ---: | ---: | ---: |
+| 0.6B, full vocabulary | 6 | 23 | 2 |
+| 0.6B, fixed shortlist | 0 | 23 | 0 |
+| 0.6B, prompt-aware shortlist | 1 | 23 | 2 |
+| Four blocks, Q8 weights and fixed shortlist | 0 | 14 | 0 |
+| Four blocks, ternary weights and fixed shortlist | 0 | 12 | 0 |
+| 4B reference, full vocabulary | 12 | 47 | 2 |
+| 4B reference, fixed shortlist | 13 | 47 | 1 |
+| 4B reference, prompt-aware shortlist | 15 | 47 | 2 |
+
+The fixed shortlist came from training reply frequencies. The prompt-aware shortlist first included prompt tokens and single-token variants with or without a leading space. It filled the remaining slots from the same frequency ranking. On each intact model, both shortlists preserved every ARC-Easy prediction. The 4B prompt-aware head gained four marked GSM8K answers and lost one against the full head (exact McNemar p = 0.375). This follow-up reused the development questions. The 4B model remains a software reference.
+
+A separate 12-case check asked the 4B model to copy a value or make a small inference across two turns. All three heads failed every case under the first prompt format. A diagnostic rerun clarified the acknowledgement and removed the thinking prefix. The full, fixed, and prompt-aware heads then scored 10, 7, and 9 of 12. On the six copying cases they scored 6, 3, and 6. This result covers those scripted interactions, with the prompt revised after the first run.
+
+Both four-block arms hit the GSM8K token cap on 23 of 24 questions and missed all three chat checks. A fixed ARC-Easy letter scored 15. The four-block candidate did not advance.
+
+The four-block plan requires 16 MiB for aligned ternary projection weights and assumes 4 MiB for an 8-bit attention cache at 512 tokens. The software runs kept the original tokenizer and complete input embedding lookup and applied the shortlist after computing logits. The design has no measured FPGA frequency or throughput.
+
 ## Following supplied evidence
 
 The 3,072-update ternary student scored C highest among A–D on all 256 prompts in a SciQ validation probe. The probe used 32 screened questions and four answer orders per question. Each pair kept the question and answer order fixed and changed a sentence to stipulate a different answer. The student got both answers right in 0 of 128 pairs. The mean shift in the edited answer's score relative to the original answer was −0.00017 logits.
